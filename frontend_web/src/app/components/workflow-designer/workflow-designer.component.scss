@@ -1,0 +1,185 @@
+/* Estructura CSS Grid Principal */
+.workflow-layout {
+  display: grid;
+  height: 100vh;
+  grid-template-rows: 70px calc(100vh - 70px);
+  grid-template-columns: 20% 60% 20%;
+  grid-template-areas:
+    "header header header"
+    "sidebar main properties";
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+}
+
+/* Regiones */
+.layout-header {
+  grid-area: header;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  border-bottom: 2px solid #3b82f6;
+  color: white;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .policy-input {
+    background: transparent;
+    border: none;
+    border-bottom: 2px dashed #94a3b8;
+    color: white;
+    font-size: 1.25rem;
+    font-weight: 600;
+    width: 250px;
+    padding: 0.25rem 0;
+    transition: all 0.3s;
+    outline: none;
+
+    &:focus {
+      border-bottom: 2px solid #3b82f6;
+    }
+    
+    &::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+  }
+
+  /* Badge de usuarios online interactivo */
+  .online-indicator {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 0.4rem 1rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #34d399;
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background-color: #10b981;
+      border-radius: 50%;
+      margin-right: 8px;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 1.5s infinite;
+    }
+  }
+
+  .btn-publish {
+    background: #3b82f6;
+    color: white;
+    font-weight: bold;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+    transition: transform 0.2s, background 0.2s;
+    
+    &:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.layout-sidebar {
+  grid-area: sidebar;
+  background-color: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  overflow-y: auto;
+  box-shadow: 4px 0 15px -3px rgba(0, 0, 0, 0.05);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+
+  /* Estilos nativos de detalles / acordeón */
+  details {
+    border-bottom: 1px solid #f1f5f9;
+    
+    summary {
+      padding: 1rem 1.5rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      list-style: none; /* remove default arrow */
+      position: relative;
+      background: #f8fafc;
+      transition: background 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      &:hover { background: #f1f5f9; }
+      
+      &::-webkit-details-marker { display: none; }
+      
+      /* custom arrow using after pseudo */
+      &:after {
+        content: "▼";
+        font-size: 0.6rem;
+        transition: transform 0.3s;
+      }
+    }
+    
+    &[open] summary:after {
+      transform: rotate(180deg);
+    }
+  }
+  
+  .palette-wrapper {
+    height: 300px;
+    background: white;
+  }
+}
+
+.layout-main {
+  grid-area: main;
+  position: relative;
+  overflow: hidden;
+  /* Fondo arquitectónico grid dot matrix SCSS */
+  background-color: #f1f5f9;
+  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px), radial-gradient(#cbd5e1 1.5px, #f1f5f9 1.5px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+}
+
+.layout-properties {
+  grid-area: properties;
+  background-color: white;
+  border-left: 1px solid #e2e8f0;
+  box-shadow: -4px 0 15px -3px rgba(0, 0, 0, 0.05);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Animaciones */
+@keyframes pulse {
+  0% { transform: scale(0.95); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.5; }
+}
+
+/* Modificadores de la vista angular y GoJS Standalones en general */
+.myDiagramDiv {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+}
+
+.myPaletteDiv {
+    width: 100%;
+    height: 250px;
+    border: none;
+    outline: none;
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Trámites (Prueba)</title>
+    <!-- Tailwind CSS para el diseño rápido -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SockJS y Stomp para WebSockets -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+</head>
+<body class="bg-gray-100 p-8 font-sans">
+
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-6 text-gray-800">Panel de Trámites en Tiempo Real</h1>
+        <div class="flex items-center space-x-2 mb-8">
+            <div id="connection-status" class="w-3 h-3 rounded-full bg-red-500"></div>
+            <span id="connection-text" class="text-sm font-medium text-gray-600">Desconectado</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Formulario de creación -->
+            <div class="bg-white p-6 rounded-lg shadow-md col-span-1 border-t-4 border-blue-500">
+                <h2 class="text-xl font-semibold mb-4">Nuevo Trámite</h2>
+                <form id="tramite-form" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Título</label>
+                        <input type="text" id="titulo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Solicitante</label>
+                        <input type="text" id="solicitante" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Prioridad</label>
+                        <select id="prioridad" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2">
+                            <option>BAJA</option>
+                            <option>MEDIA</option>
+                            <option>ALTA</option>
+                            <option>URGENTE</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition">Crear Trámite</button>
+                </form>
+            </div>
+
+            <!-- Lista de trámites -->
+            <div class="bg-white p-6 rounded-lg shadow-md col-span-2 border-t-4 border-green-500">
+                <h2 class="text-xl font-semibold mb-4">Lista Activa</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trámite</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Solicitante</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tramites-list" class="bg-white divide-y divide-gray-200">
+                            <!-- Los trámites se insertarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stompClient = null;
+
+        // Cargar datos iniciales vía REST
+        async function cargarTramites() {
+            try {
+                const response = await fetch('/api/tramites');
+                const tramites = await response.json();
+                const list = document.getElementById('tramites-list');
+                list.innerHTML = '';
+                tramites.forEach(t => renderTramite(t));
+            } catch (error) {
+                console.error('Error al cargar trámites:', error);
+            }
+        }
+
+        // Conectar a WebSocket
+        function conectarWebSocket() {
+            const socket = new SockJS('/ws');
+            stompClient = Stomp.over(socket);
+            stompClient.debug = null; // Ocultar logs de stomp
+
+            stompClient.connect({}, function (frame) {
+                document.getElementById('connection-status').classList.replace('bg-red-500', 'bg-green-500');
+                document.getElementById('connection-text').innerText = 'Conectado a WebSocket ⚡';
+                document.getElementById('connection-text').classList.replace('text-gray-600', 'text-green-600');
+
+                // Suscribirse a actualizaciones de todos los trámites
+                stompClient.subscribe('/topic/tramites', function (mensaje) {
+                    const tramite = JSON.parse(mensaje.body);
+                    actualizarUI(tramite);
+                });
+            }, function(error) {
+                document.getElementById('connection-status').classList.replace('bg-green-500', 'bg-red-500');
+                document.getElementById('connection-text').innerText = 'Desconectado';
+                console.log('Error de conexión:', error);
+                setTimeout(conectarWebSocket, 5000); // Reintentar
+            });
+        }
+
+        function getEstadoColor(estado) {
+            const colors = {
+                'PENDIENTE': 'bg-yellow-100 text-yellow-800',
+                'EN_PROCESO': 'bg-blue-100 text-blue-800',
+                'APROBADO': 'bg-green-100 text-green-800',
+                'RECHAZADO': 'bg-red-100 text-red-800'
+            };
+            return colors[estado] || 'bg-gray-100 text-gray-800';
+        }
+
+        function renderTramite(tramite) {
+            const list = document.getElementById('tramites-list');
+            const colorClass = getEstadoColor(tramite.estado);
+            const rowId = `tramite-${tramite.id}`;
+            
+            const html = `
+                <tr id="${rowId}" class="transition-all duration-500">
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${tramite.titulo}</div>
+                        <div class="text-xs text-gray-500">Prioridad: ${tramite.prioridad}</div>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">
+                        ${tramite.solicitante}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${colorClass}">
+                            ${tramite.estado}
+                        </span>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-sm font-medium">
+                        <select onchange="cambiarEstado('${tramite.id}', this.value)" class="text-xs border p-1 rounded bg-gray-50">
+                            <option value="">Cambiar...</option>
+                            <option value="PENDIENTE">PENDIENTE</option>
+                            <option value="EN_PROCESO">EN PROCESO</option>
+                            <option value="APROBADO">APROBADO</option>
+                            <option value="RECHAZADO">RECHAZADO</option>
+                        </select>
+                    </td>
+                </tr>
+            `;
+
+            const existingRow = document.getElementById(rowId);
+            if (existingRow) {
+                // Animar el cambio indicando actualización
+                existingRow.outerHTML = html;
+                const newRow = document.getElementById(rowId);
+                newRow.classList.add('bg-blue-50');
+                setTimeout(() => newRow.classList.remove('bg-blue-50'), 1000);
+            } else {
+                list.insertAdjacentHTML('afterbegin', html);
+            }
+        }
+
+        function actualizarUI(tramite) {
+            renderTramite(tramite);
+        }
+
+        // Enviar nuevo trámite al backend
+        document.getElementById('tramite-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const tramite = {
+                titulo: document.getElementById('titulo').value,
+                solicitante: document.getElementById('solicitante').value,
+                prioridad: document.getElementById('prioridad').value
+            };
+
+            await fetch('/api/tramites', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(tramite)
+            });
+
+            this.reset();
+        });
+
+        // Cambiar el estado haciendo PATCH
+        async function cambiarEstado(id, nuevoEstado) {
+            if(!nuevoEstado) return;
+            await fetch(`/api/tramites/${id}/estado`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ estado: nuevoEstado })
+            });
+        }
+
+        // Iniciar
+        cargarTramites();
+        conectarWebSocket();
+    </script>
+</body>
+</html>

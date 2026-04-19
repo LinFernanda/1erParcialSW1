@@ -1,0 +1,82 @@
+<div class="workflow-layout">
+    
+    <!-- 1. HEADER BAR -->
+    <header class="layout-header">
+        <div class="header-title flex items-center">
+            <!-- Icono Angular SVG dummy -->
+            <svg class="w-6 h-6 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            <div class="flex flex-col">
+                <span class="text-xs text-blue-300 font-bold tracking-widest uppercase">Editor Visual de Políticas de Negocio</span>
+                <input type="text" [(ngModel)]="policyName" class="policy-input" placeholder="Nombre de la Política">
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <!-- Indicador Angular WebSockets -->
+            <div class="online-indicator">
+                <div class="dot"></div>
+                {{onlineUsers}} usuarios en línea
+            </div>
+            
+            <button (click)="saveWorkflow()" class="text-slate-300 hover:text-white transition">Guardar Política</button>
+            <button class="btn-publish">Publicar</button>
+            <button (click)="logout()" class="text-red-400 hover:text-red-500 font-bold ml-2">Salir</button>
+        </div>
+    </header>
+
+    <!-- 2. PANEL IZQUIERDO (SIDEBAR - ACORDEONES) -->
+    <aside class="layout-sidebar">
+        <!-- Acordeón 1: Nodos UML -->
+        <details open>
+            <summary>Nodos UML 2.5</summary>
+            <div class="palette-wrapper">
+                <gojs-palette
+                  [initPalette]="initPalette"
+                  [nodeDataArray]="paletteUmlData"
+                  [divClassName]="'myPaletteDiv'">
+                </gojs-palette>
+            </div>
+        </details>
+
+        <!-- Acordeón 2: Calles (Swimlanes) -->
+        <details open>
+            <summary>Estructura de la Empresa</summary>
+            <div class="palette-wrapper" style="height: 250px;">
+                <gojs-palette
+                  [initPalette]="initPalette"
+                  [nodeDataArray]="paletteSwimlaneData"
+                  [divClassName]="'myPaletteDiv'">
+                </gojs-palette>
+            </div>
+        </details>
+    </aside>
+
+    <!-- 3. PANEL CENTRAL (MAIN CANVAS) -->
+    <main class="layout-main shadow-inner">
+
+
+        <gojs-diagram
+          [initDiagram]="initDiagram"
+          [nodeDataArray]="state.diagramNodeData"
+          [linkDataArray]="state.diagramLinkData"
+          [modelData]="state.diagramModelData"
+          [skipsDiagramUpdate]="state.skipsDiagramUpdate"
+          (modelChange)="diagramModelChange($any($event))"
+          [divClassName]="'myDiagramDiv'">
+        </gojs-diagram>
+    </main>
+
+    <!-- 4. PANEL DERECHO (PROPIEDADES CONDICIONALES) -->
+    <aside class="layout-properties" *ngIf="selectedNode">
+        <app-form-builder [node]="selectedNode" (schemaUpdated)="onFormSchemaUpdated($event)"></app-form-builder>
+    </aside>
+    <!-- Placeholder cuando no hay nodo de acción seleccionado -->
+    <aside class="layout-properties bg-slate-50 flex items-center justify-center p-8 text-center border-l border-slate-200" *ngIf="!selectedNode">
+        <div>
+            <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+            <h3 class="font-bold text-slate-400">Panel de Propiedades</h3>
+            <p class="text-xs text-slate-400 mt-2">Selecciona un Nodo de Acción o Actividad en el diagrama para diseñar su Formulario dinámico.</p>
+        </div>
+    </aside>
+
+</div>
