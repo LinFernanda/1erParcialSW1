@@ -223,9 +223,25 @@ public class TramiteService {
     }
 
     /**
+     * Valida que una política no tenga trámites activos antes de ser modificada o eliminada.
+     */
+    private void validarPoliticaSinTramitesActivos(String politicaId) {
+        if (politicaId != null) {
+            boolean tieneActivos = tramiteRepository.existsByPoliticaIdAndEstadoNotIn(
+                    politicaId, List.of("FINALIZADO", "RECHAZADO"));
+            if (tieneActivos) {
+                throw new IllegalStateException("No se puede editar o dar de baja la política porque tiene trámites pendientes en ejecución.");
+            }
+        }
+    }
+
+    /**
      * Guarda una política de negocio.
      */
     public PoliticaNegocio guardarPolitica(PoliticaNegocio politica) {
+        if (politica.getId() != null) {
+            validarPoliticaSinTramitesActivos(politica.getId());
+        }
         return flujoService.guardarPolitica(politica);
     }
 
@@ -233,6 +249,7 @@ public class TramiteService {
      * Elimina una política de negocio.
      */
     public void eliminarPolitica(String id) {
+        validarPoliticaSinTramitesActivos(id);
         flujoService.eliminarPolitica(id);
     }
 

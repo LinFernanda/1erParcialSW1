@@ -1,9 +1,8 @@
 <div class="workflow-layout">
-    
+     
     <!-- 1. HEADER BAR -->
     <header class="layout-header">
         <div class="header-title flex items-center">
-            <!-- Icono Angular SVG dummy -->
             <svg class="w-6 h-6 mr-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
             <div class="flex flex-col">
                 <span class="text-xs text-blue-300 font-bold tracking-widest uppercase">Editor Visual de Políticas de Negocio</span>
@@ -12,70 +11,147 @@
         </div>
         
         <div class="header-actions">
-            <!-- Indicador Angular WebSockets -->
-            <div class="online-indicator">
-                <div class="dot"></div>
-                {{onlineUsers}} usuarios en línea
+            <!-- Indicador Colaborativo -->
+            <div class="flex items-center gap-2 bg-slate-800 px-3 py-1 rounded-full">
+                <div class="flex -space-x-2">
+                    <div [style.background-color]="userColor" class="w-6 h-6 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs font-bold text-white">
+                        {{ userName.substring(0,2) }}
+                    </div>
+                    <div *ngFor="let editor of ultimosEditores; let i = index" 
+                         [style.background-color]="colores[i]"
+                         class="w-6 h-6 rounded-full border-2 border-slate-800 flex items-center justify-center text-xs font-bold text-white">
+                        {{ editor.substring(0,2) }}
+                    </div>
+                </div>
+                <span class="text-xs text-green-400">{{onlineUsers}} editores</span>
             </div>
             
-            <button (click)="saveWorkflow()" class="text-slate-300 hover:text-white transition">Guardar Política</button>
-            <button class="btn-publish">Publicar</button>
-            <button (click)="logout()" class="text-red-400 hover:text-red-500 font-bold ml-2">Salir</button>
+            <!-- Notificación de edición en tiempo real -->
+            <div *ngIf="editandoAhora" class="text-xs text-yellow-400 animate-pulse">
+                ✏️ {{ editandoAhora }}
+            </div>
+            
+            <!-- Selector de Tipo de Flujo -->
+            <div class="flex items-center gap-2">
+                <label class="text-xs text-blue-300">Tipo de Flujo:</label>
+                <select [(ngModel)]="tipoFlujoSeleccionado" class="bg-slate-700 text-white text-xs px-2 py-1 rounded border border-slate-500">
+                    <option value="LINEAL">Lineal</option>
+                    <option value="ALTERNATIVO">Alternativo</option>
+                    <option value="REPETITIVO">Repetitivo</option>
+                    <option value="PARALELO">Paralelo</option>
+                </select>
+            </div>
+            
+            <!-- Selector de Categoría -->
+            <div class="flex items-center gap-2">
+                <label class="text-xs text-blue-300">Categoría:</label>
+                <select [(ngModel)]="categoriaSeleccionada" class="bg-slate-700 text-white text-xs px-2 py-1 rounded border border-slate-500">
+                    <option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</option>
+                </select>
+            </div>
+            
+            <button (click)="volverAlPanel()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded text-xs font-bold transition border border-slate-600">← Panel Admin</button>
+            <button (click)="saveLocal()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded text-xs font-bold transition border border-slate-600">Guardar Política</button>
+            <button (click)="publishWorkflow()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded text-xs font-bold transition shadow-sm">Publicar</button>
+            <button (click)="logout()" class="text-red-400 hover:text-red-500 font-bold ml-2 text-xs">Salir</button>
         </div>
     </header>
 
-    <!-- 2. PANEL IZQUIERDO (SIDEBAR - ACORDEONES) -->
+    <!-- 2. PANEL IZQUIERDO (SIDEBAR - PALETA DRAGGABLE) -->
     <aside class="layout-sidebar">
-        <!-- Acordeón 1: Nodos UML -->
         <details open>
-            <summary>Nodos UML 2.5</summary>
-            <div class="palette-wrapper">
-                <gojs-palette
-                  [initPalette]="initPalette"
-                  [nodeDataArray]="paletteUmlData"
-                  [divClassName]="'myPaletteDiv'">
-                </gojs-palette>
+            <summary>Librería UML 2.5</summary>
+            <div class="palette-content">
+                <p class="palette-hint">Arrastra elementos al lienzo para diseñar el flujo.</p>
+
+                <!-- Grupo / Departamento -->
+                <div class="palette-section-title">Calles (Departamentos)</div>
+                <div class="palette-item palette-group"
+                     draggable="true"
+                     (dragstart)="onGroupDragStart($event)">
+                    <span class="palette-icon" style="background: #3b82f6;">🏢</span>
+                    <span>Nuevo Departamento</span>
+                </div>
+
+                <!-- Nodos UML -->
+                <div class="palette-section-title">Nodos de Actividad</div>
+                <div *ngFor="let item of paletteItems"
+                     class="palette-item"
+                     draggable="true"
+                     (dragstart)="onPaletteDragStart($event, item)">
+                    <span class="palette-icon" [style.background]="item.color">{{ item.icon }}</span>
+                    <span>{{ item.text }}</span>
+                </div>
             </div>
         </details>
 
-        <!-- Acordeón 2: Calles (Swimlanes) -->
-        <details open>
-            <summary>Estructura de la Empresa</summary>
-            <div class="palette-wrapper" style="height: 250px;">
-                <gojs-palette
-                  [initPalette]="initPalette"
-                  [nodeDataArray]="paletteSwimlaneData"
-                  [divClassName]="'myPaletteDiv'">
-                </gojs-palette>
+        <details>
+            <summary>Acciones</summary>
+            <div class="palette-content">
+                <button (click)="deleteSelected()" class="action-btn action-btn-danger">
+                    🗑️ Eliminar seleccionado
+                </button>
+                <p class="palette-hint">Selecciona un nodo y haz clic en el punto morado para crear conexiones.</p>
             </div>
         </details>
     </aside>
 
-    <!-- 3. PANEL CENTRAL (MAIN CANVAS) -->
+    <!-- 3. PANEL CENTRAL (MAIN CANVAS) - SVG PURO -->
     <main class="layout-main shadow-inner">
-
-
-        <gojs-diagram
-          [initDiagram]="initDiagram"
-          [nodeDataArray]="state.diagramNodeData"
-          [linkDataArray]="state.diagramLinkData"
-          [modelData]="state.diagramModelData"
-          [skipsDiagramUpdate]="state.skipsDiagramUpdate"
-          (modelChange)="diagramModelChange($any($event))"
-          [divClassName]="'myDiagramDiv'">
-        </gojs-diagram>
+        <app-workflow-canvas
+          [modelData]="workflowJson"
+          (modelChanged)="onModelChanged($event)"
+          (nodeSelected)="onNodeSelected($event)">
+        </app-workflow-canvas>
     </main>
 
     <!-- 4. PANEL DERECHO (PROPIEDADES CONDICIONALES) -->
-    <aside class="layout-properties" *ngIf="selectedNode">
-        <app-form-builder [node]="selectedNode" (schemaUpdated)="onFormSchemaUpdated($event)"></app-form-builder>
+    <aside class="layout-properties" *ngIf="selectedNode || selectedGroup">
+        <!-- Form Builder para nodos de Actividad / Decisión -->
+        <div *ngIf="selectedNode && (selectedNode.category === 'Action' || selectedNode.category === 'Decision')">
+            <app-form-builder [node]="selectedNode" (schemaUpdated)="onFormSchemaUpdated($event)"></app-form-builder>
+        </div>
+
+        <!-- Info básica para nodos Start / End / Fork -->
+        <div *ngIf="selectedNode && selectedNode.category !== 'Action' && selectedNode.category !== 'Decision'" class="p-6">
+            <div class="bg-gradient-to-r from-slate-50 to-white p-4 rounded-xl border mb-4">
+                <h3 class="font-bold text-gray-800 text-lg mb-1">{{ selectedNode.text }}</h3>
+                <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded-full font-mono">{{ selectedNode.category }}</span>
+            </div>
+            <div class="text-xs text-slate-500 space-y-2 bg-slate-50 p-4 rounded-lg">
+                <p><strong>ID:</strong> {{ selectedNode.key }}</p>
+                <p><strong>Posición:</strong> ({{ selectedNode.x | number:'1.0-0' }}, {{ selectedNode.y | number:'1.0-0' }})</p>
+                <p class="text-slate-400 italic mt-3">Este tipo de nodo no requiere campos de formulario.</p>
+            </div>
+            <button (click)="deseleccionar()"
+                 class="mt-4 w-full px-3 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600">
+                ❌ Deseleccionar
+            </button>
+        </div>
+
+        <!-- Info del Departamento (Grupo) -->
+        <div *ngIf="selectedGroup && !selectedNode" class="p-6">
+            <div class="bg-gradient-to-r from-blue-50 to-white p-4 rounded-xl border border-blue-100 mb-4">
+                <h3 class="font-bold text-gray-800 text-lg mb-1">🏢 {{ selectedGroup.text }}</h3>
+                <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-semibold">Departamento / Calle</span>
+            </div>
+            <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-4 rounded-lg">
+                <p><strong>ID:</strong> {{ selectedGroup.key }}</p>
+                <p><strong>Posición:</strong> ({{ selectedGroup.x | number:'1.0-0' }}, {{ selectedGroup.y | number:'1.0-0' }})</p>
+                <p><strong>Tamaño:</strong> {{ selectedGroup.width | number:'1.0-0' }} × {{ selectedGroup.height | number:'1.0-0' }}</p>
+            </div>
+            <button (click)="deseleccionar()"
+                 class="mt-4 w-full px-3 py-2 bg-red-500 text-white rounded-lg text-sm font-medium hover:bg-red-600">
+                ❌ Deseleccionar
+            </button>
+        </div>
     </aside>
-    <!-- Placeholder cuando no hay nodo de acción seleccionado -->
-    <aside class="layout-properties bg-slate-50 flex items-center justify-center p-8 text-center border-l border-slate-200" *ngIf="!selectedNode">
+    <!-- Placeholder cuando no hay nada seleccionado -->
+    <aside class="layout-properties bg-slate-50 flex items-center justify-center p-8 text-center border-l border-slate-200" *ngIf="!selectedNode && !selectedGroup">
         <div>
             <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
             <h3 class="font-bold text-slate-400">Panel de Propiedades</h3>
-            <p class="text-xs text-slate-400 mt-2">Selecciona un Nodo de Acción o Actividad en el diagrama para diseñar su Formulario dinámico.</p>
+            <p class="text-xs text-slate-400 mt-2">Selecciona un Nodo de Acción en el diagrama para diseñar su Formulario dinámico.</p>
         </div>
     </aside>
 

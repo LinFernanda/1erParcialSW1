@@ -1,0 +1,227 @@
+<div class="analytics-layout">
+
+  <!-- ═══ NAV BAR ═══ -->
+  <nav class="analytics-nav">
+    <div class="analytics-nav-inner">
+      <div class="nav-title">
+        📊 Motor Analítico y de Rendimiento
+      </div>
+      <div class="nav-actions">
+        <button class="btn-back" (click)="volverAlPanel()">← Panel Admin</button>
+        <button class="btn-refresh" (click)="cargarDatos()">🔄 Actualizar</button>
+        <button class="btn-logout" (click)="logout()">Cerrar Sesión</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="analytics-container">
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="spinner"></div>
+      <span>Calculando métricas...</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="error-banner">
+      ⚠️ {{ error }}
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- KPIs RESUMEN EJECUTIVO                                 -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div *ngIf="!loading && resumen">
+
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-label">Total Trámites</div>
+          <div class="kpi-value">{{ resumen.totalTramites }}</div>
+          <div class="kpi-sub">En todo el sistema</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Pendientes</div>
+          <div class="kpi-value">{{ resumen.pendientes }}</div>
+          <div class="kpi-sub">Esperando atención</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">En Proceso</div>
+          <div class="kpi-value">{{ resumen.enProceso }}</div>
+          <div class="kpi-sub">Siendo atendidos</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Finalizados</div>
+          <div class="kpi-value">{{ resumen.finalizados }}</div>
+          <div class="kpi-sub">Tasa: {{ resumen.tasaResolucion }}%</div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Rechazados</div>
+          <div class="kpi-value">{{ resumen.rechazados }}</div>
+          <div class="kpi-sub">Requieren revisión</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom: 2.5rem;">
+        <div class="kpi-card blue">
+          <div class="kpi-label">Tiempo Promedio Resolución</div>
+          <div class="kpi-value">{{ resumen.tiempoPromedioResolucionHoras }}h</div>
+          <div class="kpi-sub">Desde creación a finalización</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Depto. Más Cargado</div>
+          <div class="kpi-value" style="font-size: 1.3rem;">{{ resumen.departamentoMasCargado }}</div>
+          <div class="kpi-sub">Mayor volumen activo</div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════ -->
+      <!-- SECCIÓN 1: CUELLOS DE BOTELLA                          -->
+      <!-- ═══════════════════════════════════════════════════════ -->
+      <div class="two-columns">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-icon" style="background: #fef2f2;">🚧</div>
+            <div>
+              <div class="section-title">Cuellos de Botella</div>
+              <div class="section-subtitle">Departamentos que retienen trámites más tiempo</div>
+            </div>
+          </div>
+
+          <div *ngIf="cuellosDeBotella.length === 0" class="empty-state">
+            No hay datos suficientes para analizar cuellos de botella.
+          </div>
+
+          <div *ngFor="let cb of cuellosDeBotella" 
+               class="bottleneck-card" 
+               [class.is-bottleneck]="cb.esCuelloDeBotella"
+               style="margin-bottom: 0.75rem;">
+            <div class="bottleneck-header">
+              <div class="bottleneck-name">🏢 {{ cb.departamento }}</div>
+              <span class="bottleneck-badge" [class.badge-danger]="cb.esCuelloDeBotella" [class.badge-ok]="!cb.esCuelloDeBotella">
+                {{ cb.esCuelloDeBotella ? '⚠ CUELLO DE BOTELLA' : '✓ Normal' }}
+              </span>
+            </div>
+            <div class="bottleneck-bar-container">
+              <div class="bottleneck-bar" 
+                   [style.width]="getBarWidth(cb.promedioHoras, getMaxPromedioHoras())"
+                   [style.background]="cb.esCuelloDeBotella ? '#ef4444' : '#3b82f6'">
+              </div>
+            </div>
+            <div class="bottleneck-stats">
+              <span>Promedio: <strong>{{ cb.promedioHoras }}h</strong></span>
+              <span>Máximo: <strong>{{ cb.maximoHoras }}h</strong></span>
+              <span>Retenidos ahora: <strong>{{ cb.tramitesRetenidosAhora }}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- SECCIÓN 2: CARGA DE TRABAJO POR ÁREA                  -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="section">
+          <div class="section-header">
+            <div class="section-icon" style="background: #eff6ff;">📦</div>
+            <div>
+              <div class="section-title">Carga por Área</div>
+              <div class="section-subtitle">Distribución de trabajo por departamento</div>
+            </div>
+          </div>
+
+          <div *ngIf="cargaPorArea.length === 0" class="empty-state">
+            No hay datos de carga por área disponibles.
+          </div>
+
+          <div *ngFor="let area of cargaPorArea" class="workload-card" style="margin-bottom: 0.75rem;">
+            <div class="workload-header">
+              <div class="workload-name">🏢 {{ area.departamento }}</div>
+              <span class="saturacion-badge" [style.background]="getSaturacionColor(area.nivelSaturacion)">
+                {{ area.nivelSaturacion }}
+              </span>
+            </div>
+            <div class="bottleneck-bar-container">
+              <div class="bottleneck-bar" 
+                   [style.width]="getBarWidth(area.totalTramites, getMaxCarga())"
+                   [style.background]="getSaturacionColor(area.nivelSaturacion)">
+              </div>
+            </div>
+            <div class="workload-metrics">
+              <div class="metric-box">
+                <div class="metric-number">{{ area.pendientes }}</div>
+                <div class="metric-label">Pendientes</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-number">{{ area.enProceso }}</div>
+                <div class="metric-label">En Proceso</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-number">{{ area.finalizados }}</div>
+                <div class="metric-label">Finalizados</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-number" style="color: #ef4444;">{{ area.tramitesUrgentes }}</div>
+                <div class="metric-label">Urgentes</div>
+              </div>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.7rem; color: #94a3b8; text-align: right;">
+              {{ area.porcentajeCarga }}% de la carga total
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════ -->
+      <!-- SECCIÓN 3: RENDIMIENTO DE FUNCIONARIOS                 -->
+      <!-- ═══════════════════════════════════════════════════════ -->
+      <div class="section" style="margin-top: 1rem;">
+        <div class="section-header">
+          <div class="section-icon" style="background: #faf5ff;">👤</div>
+          <div>
+            <div class="section-title">Rendimiento de Funcionarios</div>
+            <div class="section-subtitle">Tiempos de atención y evaluación de desempeño</div>
+          </div>
+        </div>
+
+        <div *ngIf="rendimiento.length === 0" class="empty-state">
+          No hay datos de rendimiento disponibles.
+        </div>
+
+        <div class="cards-grid">
+          <div *ngFor="let func of rendimiento" 
+               class="perf-card" 
+               [class.low-perf]="func.alertaBajoRendimiento">
+            <div class="perf-header">
+              <div class="perf-name">👤 {{ func.funcionario }}</div>
+              <span class="eval-badge" [style.background]="getEvaluacionColor(func.evaluacion)">
+                {{ getEvaluacionLabel(func.evaluacion) }}
+              </span>
+            </div>
+            <div class="perf-bar-container">
+              <div class="perf-bar"
+                   [style.width]="getBarWidth(func.promedioHoras, getMaxRendimiento())"
+                   [style.background]="getEvaluacionColor(func.evaluacion)">
+              </div>
+            </div>
+            <div class="perf-stats">
+              <div class="perf-stat">
+                <div class="perf-stat-value">{{ func.promedioHoras }}h</div>
+                <div class="perf-stat-label">Promedio</div>
+              </div>
+              <div class="perf-stat">
+                <div class="perf-stat-value">{{ func.completados }}</div>
+                <div class="perf-stat-label">Completados</div>
+              </div>
+              <div class="perf-stat">
+                <div class="perf-stat-value">{{ func.tasaRechazo }}%</div>
+                <div class="perf-stat-label">Rechazo</div>
+              </div>
+            </div>
+            <div *ngIf="func.alertaBajoRendimiento" 
+                 style="margin-top: 0.75rem; background: #fef2f2; border: 1px solid #fecaca; padding: 0.5rem; border-radius: 8px; font-size: 0.7rem; color: #dc2626; font-weight: 600; text-align: center;">
+              ⚠️ Tiempo de atención excesivo — Requiere seguimiento
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

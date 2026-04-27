@@ -1,1 +1,78 @@
-<p>dynamic-form-renderer works!</p>
+<div class="bg-white p-6 rounded-lg shadow-md">
+  <h3 class="text-lg font-semibold mb-4 text-gray-800">Formulario del Paso</h3>
+  
+  <form (ngSubmit)="onSubmit()">
+    <div *ngFor="let field of fields" class="mb-4">
+      
+      <label class="block text-sm font-medium text-gray-700 mb-1">
+        {{ field.label }}
+        <span *ngIf="field.required" class="text-red-500">*</span>
+      </label>
+
+      <!-- Text -->
+      <input *ngIf="field.type === 'text'" 
+             type="text"
+             [value]="getFieldValue(field.id)"
+             (input)="setFieldValue(field.id, $any($event.target).value)"
+             [readonly]="readonly"
+             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+             [class.border-red-500]="errors[field.id]">
+
+      <!-- Number -->
+      <input *ngIf="field.type === 'number'" 
+             type="number"
+             [value]="getFieldValue(field.id)"
+             (input)="setFieldValue(field.id, $any($event.target).value)"
+             [readonly]="readonly"
+             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+      <!-- Date -->
+      <input *ngIf="field.type === 'date'" 
+             type="date"
+             [value]="getFieldValue(field.id)"
+             (input)="setFieldValue(field.id, $any($event.target).value)"
+             [readonly]="readonly"
+             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+      <!-- Select -->
+      <select *ngIf="field.type === 'select'"
+              [value]="getFieldValue(field.id)"
+              (change)="setFieldValue(field.id, $any($event.target).value)"
+              [disabled]="readonly"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="">Seleccionar...</option>
+        <option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</option>
+      </select>
+
+      <!-- Textarea -->
+      <textarea *ngIf="field.type === 'textarea'"
+                [value]="getFieldValue(field.id)"
+                (input)="setFieldValue(field.id, $any($event.target).value)"
+                [readonly]="readonly"
+                rows="3"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+
+      <!-- File -->
+      <input *ngIf="field.type === 'file'" 
+             type="file"
+             (change)="setFieldValue(field.id, $any($event.target).files)"
+             [disabled]="readonly"
+             class="w-full px-3 py-2 border border-gray-300 rounded-md">
+
+      <!-- Error -->
+      <p *ngIf="errors[field.id]" class="text-red-500 text-sm mt-1">
+        {{ errors[field.id] }}
+      </p>
+    </div>
+
+    <button *ngIf="!readonly" 
+            type="submit"
+            class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 transition">
+      Enviar
+    </button>
+  </form>
+
+  <div *ngIf="fields.length === 0" class="text-gray-500 text-center py-4">
+    No hay campos definidos para este paso
+  </div>
+</div>

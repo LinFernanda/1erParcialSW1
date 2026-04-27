@@ -7,8 +7,9 @@
       Plataforma de Trámites
     </h2>
     <p class="mt-4 text-center text-sm text-gray-500 bg-white p-3 rounded-lg shadow-sm border border-gray-100 w-max mx-auto">
-      👨🏻‍💻 <span class="font-bold text-indigo-600">admin&#64;test.com</span> para Administrador<br>
-      📝 <span class="font-bold text-emerald-600">func&#64;test.com</span> para Funcionario
+      👨🏻‍💻 <span class="font-bold text-indigo-600">admin&#64;cre.com.bo</span> (Administrador)<br>
+      📝 <span class="font-bold text-emerald-600">func1&#64;cre.com.bo</span> (Operativo) <br>
+      🔑 Clave por defecto: <span class="font-mono bg-gray-100 px-1 rounded">123456</span>
     </p>
   </div>
 
@@ -34,13 +35,16 @@
             Contraseña
           </label>
           <div class="mt-1">
-            <input id="password" name="password" type="password" [(ngModel)]="password" class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all" value="password123">
+            <input id="password" name="password" type="password" [(ngModel)]="password" class="appearance-none block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-all" placeholder="******">
           </div>
         </div>
 
         <div>
-          <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg mt-8 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all">
-            Ingresar al Sistema
+          <button type="submit" [disabled]="loading" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-xl shadow-lg mt-8 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+            <span *ngIf="loading" class="mr-2">
+              <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            </span>
+            {{ loading ? 'Ingresando...' : 'Ingresar al Sistema' }}
           </button>
         </div>
       </form>

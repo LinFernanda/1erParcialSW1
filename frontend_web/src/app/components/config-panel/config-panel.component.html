@@ -1,0 +1,275 @@
+<div class="min-h-screen bg-slate-50 font-sans">
+
+  <!-- ═══ Barra de Navegación Admin ═══ -->
+  <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-14 items-center">
+        <div class="flex items-center gap-3">
+          <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span class="font-bold text-gray-900 text-lg tracking-tight">Panel de Administración</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button (click)="irAlEditor()" class="inline-flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+            Editor de Políticas
+          </button>
+          <button (click)="irAlAnalytics()" class="inline-flex items-center gap-2 bg-violet-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-violet-700 transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            📊 Analytics
+          </button>
+          <button (click)="logout()" class="text-red-500 hover:text-red-700 font-semibold text-sm transition-colors">Cerrar Sesión</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto p-8">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900">Estructura Organizacional</h1>
+      <p class="text-gray-500 mt-1">Gestiona los departamentos, personal y políticas de negocio de la empresa</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex space-x-4 border-b border-gray-200 mb-6">
+      <button 
+        (click)="setTab('departamentos')"
+        [class.border-indigo-500]="activeTab === 'departamentos'"
+        [class.text-indigo-600]="activeTab === 'departamentos'"
+        class="py-3 px-4 border-b-2 font-medium text-sm transition-colors"
+        [class.border-transparent]="activeTab !== 'departamentos'"
+        [class.text-gray-500]="activeTab !== 'departamentos'">
+        🏢 Departamentos
+      </button>
+      <button 
+        (click)="setTab('funcionarios')"
+        [class.border-indigo-500]="activeTab === 'funcionarios'"
+        [class.text-indigo-600]="activeTab === 'funcionarios'"
+        class="py-3 px-4 border-b-2 font-medium text-sm transition-colors"
+        [class.border-transparent]="activeTab !== 'funcionarios'"
+        [class.text-gray-500]="activeTab !== 'funcionarios'">
+        👥 Funcionarios
+      </button>
+      <button 
+        (click)="setTab('politicas')"
+        [class.border-indigo-500]="activeTab === 'politicas'"
+        [class.text-indigo-600]="activeTab === 'politicas'"
+        class="py-3 px-4 border-b-2 font-medium text-sm transition-colors"
+        [class.border-transparent]="activeTab !== 'politicas'"
+        [class.text-gray-500]="activeTab !== 'politicas'">
+        📋 Políticas de Negocio
+      </button>
+    </div>
+
+    <!-- Content: Departamentos -->
+    <div *ngIf="activeTab === 'departamentos'" class="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
+      
+      <!-- List -->
+      <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100">
+          <h2 class="text-lg font-semibold text-gray-800">Departamentos Registrados</h2>
+        </div>
+        <div *ngIf="loadingDeptos" class="p-8 text-center text-gray-400">Cargando...</div>
+        <ul *ngIf="!loadingDeptos" class="divide-y divide-gray-100">
+          <li *ngFor="let depto of departamentos" class="p-6 flex items-center justify-between hover:bg-slate-50 transition-colors group">
+            <div>
+              <h3 class="font-bold text-gray-900">{{ depto.nombre }}</h3>
+              <p class="text-sm text-gray-500 mt-1">{{ depto.descripcion }}</p>
+              <div class="mt-2 flex gap-2">
+                <span *ngFor="let rol of depto.rolesPermitidos" class="px-2 py-1 bg-indigo-50 text-indigo-700 text-xs rounded-md font-medium">
+                  {{ rol }}
+                </span>
+              </div>
+            </div>
+            <button (click)="deleteDepartamento(depto.id)" class="text-red-400 hover:text-red-600 p-2 rounded-full hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-all">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Form -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 h-fit sticky top-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Nuevo Departamento</h2>
+        <form (ngSubmit)="saveDepartamento()" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+            <input type="text" [(ngModel)]="newDepto.nombre" name="nombre" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+            <textarea [(ngModel)]="newDepto.descripcion" name="descripcion" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Roles Permitidos <span class="text-xs text-gray-400 font-normal">(Separados por coma)</span></label>
+            <input type="text" [(ngModel)]="newDepto.rolesPermitidos" name="roles" placeholder="Ej: ABOGADO, ASESOR" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 rounded-lg hover:bg-indigo-700 transition-colors mt-2 text-sm">
+            Crear Departamento
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Content: Funcionarios -->
+    <div *ngIf="activeTab === 'funcionarios'" class="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
+      
+      <!-- List -->
+      <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100">
+          <h2 class="text-lg font-semibold text-gray-800">Personal Registrado</h2>
+        </div>
+        <div *ngIf="loadingFuncs" class="p-8 text-center text-gray-400">Cargando...</div>
+        
+        <div class="overflow-x-auto">
+          <table *ngIf="!loadingFuncs" class="w-full text-left text-sm">
+            <thead class="bg-gray-50 text-gray-500 font-medium">
+              <tr>
+                <th class="px-6 py-3">Nombre / Email</th>
+                <th class="px-6 py-3">Rol Sistema</th>
+                <th class="px-6 py-3">Departamento</th>
+                <th class="px-6 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr *ngFor="let func of funcionarios" class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="font-semibold text-gray-900">{{ func.nombreCompleto }}</div>
+                  <div class="text-gray-500">{{ func.email }}</div>
+                </td>
+                <td class="px-6 py-4">
+                  <span [class]="func.rol === 'ADMINISTRADOR' ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700'" class="px-2.5 py-1 rounded-md text-xs font-bold">
+                    {{ func.rol }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-gray-600">
+                  {{ getDeptoName(func.departamentoId) }}
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <button (click)="deleteFuncionario(func.id)" class="text-red-400 hover:text-red-600 p-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 h-fit sticky top-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Nuevo Funcionario</h2>
+        <form (ngSubmit)="saveFuncionario()" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+            <input type="text" [(ngModel)]="newFunc.nombreCompleto" name="nombre" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input type="email" [(ngModel)]="newFunc.email" name="email" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+            <input type="password" [(ngModel)]="newFunc.password" name="password" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Departamento</label>
+            <select [(ngModel)]="newFunc.departamentoId" name="departamentoId" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+              <option value="" disabled selected>Seleccione...</option>
+              <option *ngFor="let d of departamentos" [value]="d.id">{{ d.nombre }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Rol en Sistema</label>
+            <select [(ngModel)]="newFunc.rol" name="rol" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm" required>
+              <option value="OPERATIVO">OPERATIVO</option>
+              <option value="ADMINISTRADOR">ADMINISTRADOR</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2 rounded-lg hover:bg-indigo-700 transition-colors mt-4 text-sm">
+            Registrar Personal
+          </button>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Content: Políticas de Negocio -->
+    <div *ngIf="activeTab === 'politicas'" class="animate-fade-in">
+
+      <!-- Error Banner -->
+      <div *ngIf="errorPolitica" class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-lg flex items-start gap-3 animate-pulse">
+        <svg class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>
+        <div>
+          <p class="font-bold text-red-700 text-sm">Restricción de Edición</p>
+          <p class="text-red-600 text-sm">{{ errorPolitica }}</p>
+        </div>
+      </div>
+
+      <!-- Header con botón -->
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-lg font-semibold text-gray-800">Políticas de Negocio Registradas</h2>
+        <button (click)="irAlEditor()" class="inline-flex items-center gap-2 bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-600 transition-colors shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+          Crear Nueva Política
+        </button>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div *ngIf="loadingPoliticas" class="p-8 text-center text-gray-400">Cargando políticas...</div>
+
+        <div *ngIf="!loadingPoliticas && politicas.length === 0" class="p-12 text-center">
+          <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          <h3 class="text-gray-500 font-semibold mb-1">No hay políticas registradas</h3>
+          <p class="text-gray-400 text-sm">Usa el Editor Visual para diseñar y publicar tu primera política de negocio.</p>
+        </div>
+
+        <div class="overflow-x-auto" *ngIf="!loadingPoliticas && politicas.length > 0">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 text-gray-500 font-medium">
+              <tr>
+                <th class="px-6 py-3">Nombre</th>
+                <th class="px-6 py-3">Categoría</th>
+                <th class="px-6 py-3">Tipo de Flujo</th>
+                <th class="px-6 py-3">Pasos</th>
+                <th class="px-6 py-3">Estado</th>
+                <th class="px-6 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr *ngFor="let politica of politicas" class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="font-semibold text-gray-900">{{ politica.nombre }}</div>
+                  <div class="text-gray-400 text-xs mt-0.5">{{ politica.descripcion }}</div>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-xs font-bold">{{ politica.categoria }}</span>
+                </td>
+                <td class="px-6 py-4">
+                  <span class="px-2.5 py-1 bg-violet-50 text-violet-700 rounded-md text-xs font-bold">{{ politica.tipoFlujo }}</span>
+                </td>
+                <td class="px-6 py-4 text-gray-600">
+                  {{ politica.pasos.length || 0 }} pasos
+                </td>
+                <td class="px-6 py-4">
+                  <button (click)="togglePoliticaActiva(politica)" 
+                    [class]="politica.activa ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'"
+                    class="px-2.5 py-1 rounded-full text-xs font-bold cursor-pointer hover:opacity-80 transition-opacity">
+                    {{ politica.activa ? '✅ Activa' : '⏸ Inactiva' }}
+                  </button>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <button (click)="deletePolitica(politica.id!)" class="text-red-400 hover:text-red-600 p-2 rounded-full hover:bg-red-50 transition-all" title="Eliminar política">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

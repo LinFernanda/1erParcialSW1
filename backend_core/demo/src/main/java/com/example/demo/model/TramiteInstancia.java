@@ -4,13 +4,16 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Modelo que representa un trámite en el sistema.
  * Se almacena en la colección "tramites" de MongoDB.
  */
 @Document(collection = "tramites")
-public class Tramite {
+public class TramiteInstancia {
 
     @Id
     private String id;
@@ -18,17 +21,27 @@ public class Tramite {
     private String titulo;
     private String descripcion;
     private String solicitante;
-    private String estado; // PENDIENTE, EN_PROCESO, APROBADO, RECHAZADO, FINALIZADO
+    private String estado;
     private String categoria;
-    private String prioridad; // BAJA, MEDIA, ALTA, URGENTE
+    private String prioridad;
     private String observaciones;
     private LocalDateTime fechaCreacion;
     private LocalDateTime fechaActualizacion;
 
-    public Tramite() {
+    private String politicaId;
+    private String politicaNombre;
+    private int pasoActual;
+    private String pasoActualNombre;
+    private String pasoActualDepartamento;
+    private Map<String, Object> datosFormulario;
+    private List<HistorialPaso> historialPasos;
+
+    public TramiteInstancia() {
         this.fechaCreacion = LocalDateTime.now();
         this.fechaActualizacion = LocalDateTime.now();
         this.estado = "PENDIENTE";
+        this.pasoActual = 1;
+        this.historialPasos = new ArrayList<>();
     }
 
     // ========================
@@ -113,5 +126,27 @@ public class Tramite {
 
     public void setFechaActualizacion(LocalDateTime fechaActualizacion) {
         this.fechaActualizacion = fechaActualizacion;
+    }
+
+    public String getPoliticaId() { return politicaId; }
+    public void setPoliticaId(String politicaId) { this.politicaId = politicaId; }
+    public String getPoliticaNombre() { return politicaNombre; }
+    public void setPoliticaNombre(String politicaNombre) { this.politicaNombre = politicaNombre; }
+    public int getPasoActual() { return pasoActual; }
+    public void setPasoActual(int pasoActual) { this.pasoActual = pasoActual; }
+    public String getPasoActualNombre() { return pasoActualNombre; }
+    public void setPasoActualNombre(String pasoActualNombre) { this.pasoActualNombre = pasoActualNombre; }
+    public String getPasoActualDepartamento() { return pasoActualDepartamento; }
+    public void setPasoActualDepartamento(String pasoActualDepartamento) { this.pasoActualDepartamento = pasoActualDepartamento; }
+    public Map<String, Object> getDatosFormulario() { return datosFormulario; }
+    public void setDatosFormulario(Map<String, Object> datosFormulario) { this.datosFormulario = datosFormulario; }
+    public List<HistorialPaso> getHistorialPasos() { return historialPasos; }
+    public void setHistorialPasos(List<HistorialPaso> historialPasos) { this.historialPasos = historialPasos; }
+
+    public void agregarHistorial(HistorialPaso historial) {
+        if (this.historialPasos == null) {
+            this.historialPasos = new ArrayList<>();
+        }
+        this.historialPasos.add(historial);
     }
 }

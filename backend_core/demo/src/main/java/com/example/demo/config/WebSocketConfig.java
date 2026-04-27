@@ -30,7 +30,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // Endpoint al que el frontend se conecta vía WebSocket
-        // withSockJS() proporciona fallback para navegadores que no soportan WebSocket nativo
+        // withSockJS() proporciona fallback para navegadores que no soportan WebSocket
+        // nativo
         registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*")
                 .withSockJS();

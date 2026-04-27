@@ -1,6 +1,6 @@
 package com.example.demo.controller;
 
-import com.example.demo.model.Tramite;
+import com.example.demo.model.TramiteInstancia;
 import com.example.demo.service.TramiteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,11 +16,11 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/tramites")
 @CrossOrigin(origins = "*")
-public class TramiteController {
+public class TramiteInstanciaController {
 
     private final TramiteService tramiteService;
 
-    public TramiteController(TramiteService tramiteService) {
+    public TramiteInstanciaController(TramiteService tramiteService) {
         this.tramiteService = tramiteService;
     }
 
@@ -29,11 +29,11 @@ public class TramiteController {
      * Obtiene todos los trámites. Opcionalmente filtra por estado o solicitante.
      */
     @GetMapping
-    public ResponseEntity<List<Tramite>> obtenerTodos(
+    public ResponseEntity<List<TramiteInstancia>> obtenerTodos(
             @RequestParam(required = false) String estado,
             @RequestParam(required = false) String solicitante) {
 
-        List<Tramite> tramites;
+        List<TramiteInstancia> tramites;
 
         if (estado != null && !estado.isEmpty()) {
             tramites = tramiteService.obtenerPorEstado(estado);
@@ -51,7 +51,7 @@ public class TramiteController {
      * Obtiene un trámite específico por su ID.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Tramite> obtenerPorId(@PathVariable String id) {
+    public ResponseEntity<TramiteInstancia> obtenerPorId(@PathVariable String id) {
         return tramiteService.obtenerPorId(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -62,8 +62,8 @@ public class TramiteController {
      * Crea un nuevo trámite.
      */
     @PostMapping
-    public ResponseEntity<Tramite> crear(@RequestBody Tramite tramite) {
-        Tramite creado = tramiteService.crear(tramite);
+    public ResponseEntity<TramiteInstancia> crear(@RequestBody TramiteInstancia tramite) {
+        TramiteInstancia creado = tramiteService.crear(tramite);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
@@ -72,8 +72,8 @@ public class TramiteController {
      * Actualiza un trámite existente.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Tramite> actualizar(@PathVariable String id,
-                                               @RequestBody Tramite tramite) {
+    public ResponseEntity<TramiteInstancia> actualizar(@PathVariable String id,
+                                               @RequestBody TramiteInstancia tramite) {
         return tramiteService.actualizar(id, tramite)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -84,7 +84,7 @@ public class TramiteController {
      * Cambia únicamente el estado de un trámite (endpoint optimizado para el flujo de estados).
      */
     @PatchMapping("/{id}/estado")
-    public ResponseEntity<Tramite> cambiarEstado(@PathVariable String id,
+    public ResponseEntity<TramiteInstancia> cambiarEstado(@PathVariable String id,
                                                   @RequestBody Map<String, String> body) {
         String nuevoEstado = body.get("estado");
         if (nuevoEstado == null || nuevoEstado.isEmpty()) {

@@ -1,29 +1,252 @@
-<div class="min-h-screen bg-slate-50 font-sans">
-    <header class="bg-emerald-600 text-white p-4 flex justify-between items-center shadow-md">
-        <div class="flex items-center">
-            <h1 class="text-xl font-bold tracking-wider">Trámites<span class="font-light">Operación</span></h1>
-            <span class="ml-4 text-xs bg-emerald-500 px-2 py-1 rounded text-emerald-50 border border-emerald-400">Portal del Funcionario</span>
+<div class="dashboard-layout">
+
+  <!-- ══ HEADER ══ -->
+  <header class="dashboard-header">
+    <div class="header-left">
+      <div class="header-logo">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+      </div>
+      <div>
+        <h1 class="header-title">Panel Operativo del Funcionario</h1>
+        <p class="header-subtitle">Dashboard en Tiempo Real</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <!-- Indicador WebSocket -->
+      <div class="ws-indicator" [class.ws-connected]="wsConnected">
+        <span class="ws-dot"></span>
+        <span class="ws-label">{{ wsConnected ? 'En línea' : 'Conectando...' }}</span>
+      </div>
+      <!-- Última actualización -->
+      <span *ngIf="ultimaActualizacion" class="last-update">
+        Última: {{ ultimaActualizacion | date:'HH:mm:ss' }}
+      </span>
+      <button (click)="mostrarModalCrear = true" class="btn-new">
+        <span>＋</span> Nuevo Trámite
+      </button>
+      <button (click)="logout()" class="btn-logout">Salir</button>
+    </div>
+  </header>
+
+  <!-- ══ NOTIFICACIÓN EN TIEMPO REAL ══ -->
+  <div *ngIf="notificacion" class="notification-bar">
+    <span class="notification-pulse"></span>
+    {{ notificacion }}
+  </div>
+
+  <!-- ══ ESTADÍSTICAS RÁPIDAS ══ -->
+  <div class="stats-bar">
+    <div class="stat-card stat-red">
+      <span class="stat-number">{{ tramitesPendientes.length }}</span>
+      <span class="stat-label">Pendientes</span>
+    </div>
+    <div class="stat-card stat-yellow">
+      <span class="stat-number">{{ tramitesEnProceso.length }}</span>
+      <span class="stat-label">En Proceso</span>
+    </div>
+    <div class="stat-card stat-green">
+      <span class="stat-number">{{ tramitesCompletados.length }}</span>
+      <span class="stat-label">Ejecutados</span>
+    </div>
+    <div class="stat-card stat-gray">
+      <span class="stat-number">{{ tramitesRechazados.length }}</span>
+      <span class="stat-label">Rechazados</span>
+    </div>
+    <!-- Filtro -->
+    <div class="stat-filter">
+      <select [(ngModel)]="filtroPrioridad" class="filter-select">
+        <option value="">Todas las prioridades</option>
+        <option value="URGENTE">🔴 Urgente</option>
+        <option value="ALTA">🟠 Alta</option>
+        <option value="MEDIA">🟡 Media</option>
+        <option value="BAJA">🟢 Baja</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ══ KANBAN SEMAFÓRICO ══ -->
+  <div class="kanban-board">
+
+    <!-- 🔴 COLUMNA ROJA: Recién llegadas (PENDIENTE) -->
+    <div class="kanban-column column-red">
+      <div class="column-header column-header-red">
+        <span class="column-dot dot-red"></span>
+        <h2>Recién Llegadas</h2>
+        <span class="column-count">{{ tramitesPendientes.length }}</span>
+      </div>
+      <div class="column-body">
+        <div *ngFor="let t of tramitesPendientes"
+             (click)="seleccionarTramite(t)"
+             class="task-card task-red">
+          <div class="task-header">
+            <h3 class="task-title">{{ t.titulo }}</h3>
+            <span class="task-priority" [class]="getColorPrioridad(t.prioridad)">{{ t.prioridad }}</span>
+          </div>
+          <p class="task-meta">👤 {{ t.solicitante }}</p>
+          <p class="task-step">📌 {{ t.pasoActualNombre || 'Sin asignar' }}</p>
+          <p *ngIf="t.pasoActualDepartamento" class="task-dept">🏢 {{ t.pasoActualDepartamento }}</p>
         </div>
-        <button (click)="logout()" class="text-emerald-100 hover:text-white font-medium text-sm transition">
-            Cerrar Sesión
+        <div *ngIf="tramitesPendientes.length === 0" class="column-empty">
+          Sin trámites pendientes
+        </div>
+      </div>
+    </div>
+
+    <!-- 🟡 COLUMNA AMARILLA: En Proceso -->
+    <div class="kanban-column column-yellow">
+      <div class="column-header column-header-yellow">
+        <span class="column-dot dot-yellow"></span>
+        <h2>En Proceso</h2>
+        <span class="column-count">{{ tramitesEnProceso.length }}</span>
+      </div>
+      <div class="column-body">
+        <div *ngFor="let t of tramitesEnProceso"
+             (click)="seleccionarTramite(t)"
+             class="task-card task-yellow">
+          <div class="task-header">
+            <h3 class="task-title">{{ t.titulo }}</h3>
+            <span class="task-priority" [class]="getColorPrioridad(t.prioridad)">{{ t.prioridad }}</span>
+          </div>
+          <p class="task-meta">👤 {{ t.solicitante }}</p>
+          <p class="task-step">📌 {{ t.pasoActualNombre || 'En ejecución' }}</p>
+          <p *ngIf="t.pasoActualDepartamento" class="task-dept">🏢 {{ t.pasoActualDepartamento }}</p>
+          <div class="task-action-hint">▶ Clic para completar formulario</div>
+        </div>
+        <div *ngIf="tramitesEnProceso.length === 0" class="column-empty">
+          Sin trámites en proceso
+        </div>
+      </div>
+    </div>
+
+    <!-- 🟢 COLUMNA VERDE: Ejecutados -->
+    <div class="kanban-column column-green">
+      <div class="column-header column-header-green">
+        <span class="column-dot dot-green"></span>
+        <h2>Ejecutados</h2>
+        <span class="column-count">{{ tramitesCompletados.length }}</span>
+      </div>
+      <div class="column-body">
+        <div *ngFor="let t of tramitesCompletados"
+             (click)="seleccionarTramite(t)"
+             class="task-card task-green">
+          <div class="task-header">
+            <h3 class="task-title">{{ t.titulo }}</h3>
+          </div>
+          <p class="task-meta">👤 {{ t.solicitante }}</p>
+          <p class="task-step">✅ {{ t.pasoActualNombre || 'Finalizado' }}</p>
+        </div>
+        <div *ngIf="tramitesCompletados.length === 0" class="column-empty">
+          Sin trámites ejecutados
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ MODAL: FORMULARIO DINÁMICO DEL TRÁMITE ══ -->
+<div *ngIf="mostrarFormulario && tramiteSeleccionado" class="modal-overlay" (click)="cerrarFormulario()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">{{ tramiteSeleccionado.titulo }}</h2>
+        <p class="modal-subtitle">
+          <span class="modal-badge" [class.badge-red]="tramiteSeleccionado.estado === 'PENDIENTE'"
+                [class.badge-yellow]="tramiteSeleccionado.estado === 'EN_PROCESO'"
+                [class.badge-green]="tramiteSeleccionado.estado === 'COMPLETADO' || tramiteSeleccionado.estado === 'FINALIZADO'">
+            {{ tramiteSeleccionado.estado }}
+          </span>
+          <span *ngIf="tramiteSeleccionado.pasoActualDepartamento" class="modal-dept">
+            🏢 {{ tramiteSeleccionado.pasoActualDepartamento }}
+          </span>
+        </p>
+      </div>
+      <button (click)="cerrarFormulario()" class="modal-close">&times;</button>
+    </div>
+
+    <!-- Info del trámite -->
+    <div class="modal-info">
+      <div class="info-row"><strong>Solicitante:</strong> {{ tramiteSeleccionado.solicitante }}</div>
+      <div class="info-row"><strong>Política:</strong> {{ tramiteSeleccionado.politicaNombre || 'Sin política' }}</div>
+      <div class="info-row"><strong>Paso actual:</strong> {{ tramiteSeleccionado.pasoActualNombre || 'N/A' }}</div>
+      <div *ngIf="tramiteSeleccionado.descripcion" class="info-row"><strong>Descripción:</strong> {{ tramiteSeleccionado.descripcion }}</div>
+    </div>
+
+    <!-- Formulario dinámico -->
+    <div *ngIf="tramiteSeleccionado.politicaId && (tramiteSeleccionado.estado === 'EN_PROCESO' || tramiteSeleccionado.estado === 'PENDIENTE')">
+      <h3 class="form-section-title">📋 Formulario del Paso Actual</h3>
+      <app-dynamic-form-renderer
+        [fields]="camposDinamicos"
+        (formSubmitted)="completarPaso($event)">
+      </app-dynamic-form-renderer>
+
+      <div class="modal-actions">
+        <button (click)="completarPaso({})" class="btn-complete">
+          ✅ Completar Paso
         </button>
-    </header>
+        <button (click)="rechazarPaso()" class="btn-reject">
+          ❌ Rechazar
+        </button>
+      </div>
+    </div>
 
-    <main class="max-w-7xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
-        
-        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden text-center p-12">
-            <div class="text-emerald-500 mb-4 flex justify-center">
-                <svg class="w-16 h-16 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-            </div>
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">Bandeja de Entrada Sectorial</h2>
-            <p class="text-gray-500 max-w-lg mx-auto">
-                Has iniciado sesión como <strong>Funcionario</strong>. <br>
-                Aquí recibirás los trámites que el motor de flujo enrute hacia tu departamento. Podrás rellenar los datos requeridos por la política y cambiar los estados para hacerlos avanzar.
-            </p>
-            <button class="mt-8 bg-emerald-500 text-white font-bold py-3 px-6 rounded-lg shadow hover:bg-emerald-600 transition hover:-translate-y-1">
-                Recargar Bandeja (Próximamente)
-            </button>
+    <!-- Si no tiene política -->
+    <div *ngIf="!tramiteSeleccionado.politicaId" class="no-policy">
+      <p>Este trámite no tiene una política de negocio asignada.</p>
+      <button (click)="cerrarFormulario()" class="btn-close-alt">Cerrar</button>
+    </div>
+
+    <!-- Si ya fue completado -->
+    <div *ngIf="tramiteSeleccionado.estado === 'COMPLETADO' || tramiteSeleccionado.estado === 'FINALIZADO'" class="completed-msg">
+      <p>✅ Este trámite ya fue ejecutado satisfactoriamente.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: CREAR TRÁMITE ══ -->
+<div *ngIf="mostrarModalCrear" class="modal-overlay" (click)="mostrarModalCrear = false">
+  <div class="modal-content modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">Nuevo Trámite</h2>
+      <button (click)="mostrarModalCrear = false" class="modal-close">&times;</button>
+    </div>
+
+    <form (ngSubmit)="crearTramite()" class="create-form">
+      <div class="form-group">
+        <label>Título *</label>
+        <input [(ngModel)]="nuevoTramite.titulo" name="titulo" required placeholder="Nombre del trámite">
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea [(ngModel)]="nuevoTramite.descripcion" name="descripcion" rows="2" placeholder="Descripción breve"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Solicitante *</label>
+        <input [(ngModel)]="nuevoTramite.solicitante" name="solicitante" required placeholder="Nombre del solicitante">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prioridad</label>
+          <select [(ngModel)]="nuevoTramite.prioridad" name="prioridad">
+            <option value="BAJA">Baja</option>
+            <option value="MEDIA">Media</option>
+            <option value="ALTA">Alta</option>
+            <option value="URGENTE">Urgente</option>
+          </select>
         </div>
-
-    </main>
+        <div class="form-group">
+          <label>Política</label>
+          <select [(ngModel)]="nuevoTramite.politicaId" name="politicaId">
+            <option value="">Sin política</option>
+            <option *ngFor="let p of politicas" [value]="p.id">{{ p.nombre }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn-complete">Crear Trámite</button>
+        <button type="button" (click)="mostrarModalCrear = false" class="btn-close-alt">Cancelar</button>
+      </div>
+    </form>
+  </div>
 </div>

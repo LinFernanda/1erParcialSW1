@@ -134,10 +134,106 @@
       transform: rotate(180deg);
     }
   }
-  
-  .palette-wrapper {
-    height: 300px;
-    background: white;
+}
+
+/* ── Paleta draggable ── */
+.palette-content {
+  padding: 0.75rem;
+}
+
+.palette-hint {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+.palette-section-title {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0.75rem 0 0.5rem;
+  padding-left: 0.25rem;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  cursor: grab;
+  transition: all 0.2s;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  border: 1px solid transparent;
+  margin-bottom: 4px;
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    transform: translateX(2px);
+  }
+
+  &:active {
+    cursor: grabbing;
+    background: #e2e8f0;
+    transform: scale(0.97);
+  }
+}
+
+.palette-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: white;
+  flex-shrink: 0;
+}
+
+.palette-group {
+  border: 1px dashed #93c5fd;
+  background: #f0f9ff;
+
+  &:hover {
+    background: #dbeafe;
+    border-color: #60a5fa;
+  }
+}
+
+/* Botones de acción en sidebar */
+.action-btn {
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 6px;
+  transition: all 0.2s;
+  background: white;
+  color: #334155;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+  }
+}
+
+.action-btn-danger {
+  color: #dc2626;
+  border-color: #fecaca;
+  &:hover {
+    background: #fef2f2;
+    border-color: #f87171;
   }
 }
 
@@ -145,11 +241,6 @@
   grid-area: main;
   position: relative;
   overflow: hidden;
-  /* Fondo arquitectónico grid dot matrix SCSS */
-  background-color: #f1f5f9;
-  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px), radial-gradient(#cbd5e1 1.5px, #f1f5f9 1.5px);
-  background-size: 30px 30px;
-  background-position: 0 0, 15px 15px;
 }
 
 .layout-properties {
@@ -167,19 +258,4 @@
   0% { transform: scale(0.95); opacity: 0.5; }
   50% { transform: scale(1.2); opacity: 1; }
   100% { transform: scale(0.95); opacity: 0.5; }
-}
-
-/* Modificadores de la vista angular y GoJS Standalones en general */
-.myDiagramDiv {
-    width: 100%;
-    height: 100%;
-    border: none;
-    outline: none;
-}
-
-.myPaletteDiv {
-    width: 100%;
-    height: 250px;
-    border: none;
-    outline: none;
 }

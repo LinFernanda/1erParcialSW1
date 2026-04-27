@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { WorkflowNode } from '../workflow-designer/workflow-designer.component';
 
 export interface FormField {
   id: string;
@@ -18,7 +17,7 @@ export interface FormField {
   templateUrl: './form-builder.component.html'
 })
 export class FormBuilderComponent implements OnChanges {
-  @Input() node!: WorkflowNode;
+  @Input() node: any | null = null;
   @Output() schemaUpdated = new EventEmitter<FormField[]>();
 
   fields: FormField[] = [];

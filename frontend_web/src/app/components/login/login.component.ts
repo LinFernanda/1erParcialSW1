@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -13,8 +14,9 @@ export class LoginComponent {
   email = '';
   password = '';
   error = '';
+  loading = false;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private authService: AuthService) {}
 
   onLogin() {
     this.error = '';
@@ -23,19 +25,19 @@ export class LoginComponent {
       return;
     }
 
-    // 🔒 Encriptación en el Cliente (Base64 como ejemplo didáctico)
-    // En producción se enviaría al Backend y se usaría bcrypt o SHA256
-    const passwordEncriptada = btoa(this.password);
-    console.log("Contraseña Original:", this.password);
-    console.log("Contraseña Encriptada (Base64) enviada al sistema:", passwordEncriptada);
-
-    // Lógica rápida de enrutamiento basado en credenciales (Mock)
-    if(this.email.includes('admin')) {
-      this.router.navigate(['/admin']);
-    } else if(this.email.includes('func')) {
-      this.router.navigate(['/funcionario']);
-    } else {
-      this.error = 'No se reconoce el rol. Usa "admin" para administrar políticas o "func" para operar trámites.';
-    }
+    this.loading = true;
+    this.authService.login({ email: this.email, password: this.password }).subscribe({
+      next: (res) => {
+        if (res.rol === 'ADMINISTRADOR') {
+          this.router.navigate(['/admin/config']); // default route for admin
+        } else {
+          this.router.navigate(['/funcionario']);
+        }
+      },
+      error: (err) => {
+        this.loading = false;
+        this.error = 'Credenciales inválidas o error en el servidor.';
+      }
+    });
   }
 }
